@@ -128,9 +128,10 @@ impl Remote {
                     .http1_only()
                     // enable hickory DNS resolver for DNS caching
                     .hickory_dns(true)
-                    .connect_timeout(Duration::from_secs(5))
-                    .tcp_user_timeout(Duration::from_secs(60))
-                    .build()?;
+                    .connect_timeout(Duration::from_secs(5));
+                #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
+                let client = client.tcp_user_timeout(Duration::from_secs(60));
+                let client = client.build()?;
 
                 Operator::new(builder)?
                     .layer(HttpClientLayer::new(HttpClient::with(client)))
